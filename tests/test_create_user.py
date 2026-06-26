@@ -2,7 +2,7 @@ import allure
 import pytest
 from helpers.helpers import UserHelper
 from api.user_api import UserAPI
-
+from data.messages_server import TestMSGCreateOrder
 
 @allure.feature("Создание пользователя")
 class TestCreateUser:
@@ -38,39 +38,20 @@ class TestCreateUser:
             assert response.status_code == 403
             body = response.json()
             assert body["success"] is False
-            assert body["message"] == "User already exists"
+            assert body["message"] == TestMSGCreateOrder.MSG_USER_ALREADY_EXISTS
 
-    @allure.title("Создание пользователя без поля email")
-    def test_create_user_missing_email(self):
-        payload = {"password": "Test1234!", "name": "NoEmail"}
-
-        with allure.step("Отправляем запрос без поля email"):
+    @pytest.mark.parametrize("payload", [
+    {"password": "Test1234!", "name": "NoEmail"},
+    {"email": "nopwd@test.com", "name": "NoPwd"},
+    {"email": "noname@test.com", "password": "Test1234!"},
+      ])
+    @allure.title("Создание пользователя без обязательного поля")
+    def test_create_user_missing_required_field(self, payload):
+        with allure.step("Отправляем запрос с неполными данными"):
             response = UserAPI.register_user(payload)
 
-        with allure.step("Ожидаем статус 403 и указание на обязательные поля"):
-            assert response.status_code == 403
-            body = response.json()
-            assert body["success"] is False
-            assert body["message"] == "Email, password and name are required fields"
-
-    @allure.title("Создание пользователя без поля password")
-    def test_create_user_missing_password(self):
-        payload = {"email": "nopwd@test.com", "name": "NoPwd"}
-
-        with allure.step("Отправляем запрос без поля password"):
-            response = UserAPI.register_user(payload)
-
-        with allure.step("Ожидаем статус 403"):
+        
+        with allure.step("Ожидаем статус 403 и ошибку в ответе"):
             assert response.status_code == 403
             assert response.json()["success"] is False
-
-    @allure.title("Создание пользователя без поля name")
-    def test_create_user_missing_name(self):
-        payload = {"email": "noname@test.com", "password": "Test1234!"}
-
-        with allure.step("Отправляем запрос без поля name"):
-            response = UserAPI.register_user(payload)
-
-        with allure.step("Ожидаем статус 403"):
-            assert response.status_code == 403
-            assert response.json()["success"] is False
+            assert response.json()["message"] == TestMSGCreateOrder.MSG_REQUIRED_FIELDS

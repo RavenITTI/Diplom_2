@@ -1,7 +1,7 @@
 import allure
 import pytest
 from api.user_api import UserAPI
-
+from data.messages_server import TestMSGCreateOrder
 
 @allure.feature("Логин пользователя")
 class TestLoginUser:
@@ -37,7 +37,7 @@ class TestLoginUser:
             assert response.status_code == 401
             body = response.json()
             assert body["success"] is False
-            assert body["message"] == "email or password are incorrect"
+            assert body["message"] == TestMSGCreateOrder.MSG_WRONG_CREDENTIALS
 
     @allure.title("Вход с верным email, но неверным паролем")
     def test_login_wrong_password_only(self, registered_user):

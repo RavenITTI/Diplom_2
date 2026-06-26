@@ -2,7 +2,7 @@ import allure
 import pytest
 from helpers.helpers import INVALID_INGREDIENT_HASH
 from api.order_api import OrderAPI
-
+from data.messages_server import TestMSGCreateOrder
 
 @allure.feature("Создание заказа")
 class TestCreateOrder:
@@ -54,7 +54,7 @@ class TestCreateOrder:
             assert response.status_code == 400
             body = response.json()
             assert body["success"] is False
-            assert body["message"] == "Ingredient ids must be provided"
+            assert body["message"] == TestMSGCreateOrder.MSG_NO_INGREDIENTS
 
     @allure.title("Создание заказа без тела запроса (без поля ingredients)")
     def test_create_order_no_body(self, registered_user):
